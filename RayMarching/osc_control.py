@@ -1,5 +1,6 @@
 import threading
 import numpy as np
+import itertools
 
 from pythonosc import dispatcher
 from pythonosc import osc_server
@@ -147,58 +148,42 @@ class OscControl():
         position = np.array(args)
         
         self.skeleton.setPosition(position)
-        
+
     def setMocapJointPositions(self, address, *args):
 
         if self.mocap_running == False:
             return
 
-        argCount = len(args)
-        posCount = argCount // 3
-        
-        positions = np.array(args)
-        positions = np.reshape(positions, (-1, 3))
-        
-        #print("positions ", positions)
-        
+        positions = np.reshape(np.array(args, dtype=float), (-1, 3))
+
         if self.fix_root == True:
             # set root positions to zero
-            positions -= positions[0]
-        
+            positions = positions - positions[0]
 
-        # right handed to left handed
-        tmp = np.copy(positions)
-        
-        positions[:, 0] = tmp[:, 1] / 100.0
-        positions[:, 1] = tmp[:, 0] / 100.0
-        positions[:, 2] = tmp[:, 2] / 100.0
-        
-        #print("positions ", positions)
-        
-        self.skeleton.setJointPositions(positions)
+        # swap x <-> y, then cm -> m
+        out = np.empty_like(positions)
+        out[:, 0] = positions[:, 1] / 100.0
+        out[:, 1] = positions[:, 0] / 100.0
+        out[:, 2] = positions[:, 2] / 100.0
+
+        self.skeleton.setJointPositions(out)
 
     def setMocapJointRotations(self, address, *args):
-        
+
         if self.mocap_running == False:
             return
 
-        argCount = len(args)
-        rotCount = argCount // 4
-        
-        rotations = np.array(args)
-        rotations = np.reshape(rotations, (-1, 4))
+        q = np.reshape(np.array(args, dtype=float), (-1, 4))   # incoming: x, y, z, w
 
-        tmp = np.copy(rotations)
-        
-        #print("rotations 0 ", rotations[0])
+        # swap x <-> y in the vector part (no sign flip), output order: w, x, y, z
+        out = np.empty_like(q)
+        out[:, 0] = q[:, 3]   # w
+        out[:, 1] = q[:, 1]   # y -> new x
+        out[:, 2] = q[:, 0]   # x -> new y
+        out[:, 3] = q[:, 2]   # z
 
-        rotations[:, 0] = tmp[:, 0]
-        rotations[:, 1] = tmp[:, 2]
-        rotations[:, 2] = tmp[:, 1]
-        rotations[:, 3] = tmp[:, 3]
-        
-        self.skeleton.setJointRotations(rotations)
-        
+        self.skeleton.setJointRotations(out)
+
     def setVisCamPosition(self, address, *args):
         
         position = np.array(args)
@@ -207,7 +192,7 @@ class OscControl():
 
     def setVisCamAngle(self, address, *args):
         
-        angle = np.array(args)
+        angle = args[0]
 
         self.visualization.setCamAngle(angle)
         

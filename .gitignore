@@ -1,16 +1,20 @@
+# Apple Desktop Services Store
+.DS_Store
 
-/ImageDeepdream/.spyproject
-/RayMarching/.spyproject
-/RayMarching/__pycache__
-/RayMarching/common/__pycache__
-/RoboticLights/DirectControl/.spyproject
-/RoboticLights/DirectControl/__pycache__
-/RoboticLights/PositionFollowing/.spyproject
-/RoboticLights/PositionFollowing/__pycache__
-/RoboticLights/RotationFollowing/.spyproject
-/RoboticLights/RotationFollowing/__pycache__
-/RoboticLights/PositionFollowing_multi/.spyproject
-/RoboticLights/PositionFollowing_multi/__pycache__
-/RoboticLights/RotationFollowing_multi/.spyproject
-/RoboticLights/RotationFollowing_multi/__pycache__
-/ImageDeepdream/models/hub
+# Compiled Python files (any folder)
+*.pyc
+
+# Backup files (any folder)
+*.bak
+
+# Python bytecode cache folders (any folder)
+__pycache__/
+
+# Spyder project folders (any folder)
+.spyproject/
+
+# Visual Studio project folders (any folder)
+.vs/
+
+# Virtual environments (any folder)
+.venv/
